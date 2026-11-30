@@ -177,3 +177,10 @@ add_shortcode('shoneh_reviews', function () {
 	echo '</div>';
 	return ob_get_clean();
 });
+
+/* Short "Add" / "View" labels on product cards (loops) */
+add_filter('woocommerce_product_add_to_cart_text', function ($text, $product) {
+	if (!$product) return $text;
+	if ($product->is_type('simple') && $product->is_purchasable() && $product->is_in_stock()) return 'Add';
+	return 'View';
+}, 20, 2);
