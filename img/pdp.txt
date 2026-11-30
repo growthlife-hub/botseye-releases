@@ -58,7 +58,7 @@ add_action('wp_head', function () {
 	.sh-pdp-meta .sh-save{background:#E3F3EC;color:#1E7A55;font-weight:600;padding:4px 10px;border-radius:999px}
 	.sh-pdp-meta .sh-tax{color:#6B7F85}
 	.sh-pdp-meta .sh-rate{color:#0B3442;font-weight:600;text-decoration:none}
-	form.cart{display:flex!important;flex-wrap:wrap;gap:10px;align-items:stretch}
+	form.cart{display:flex!important;flex-wrap:wrap!important;gap:10px!important;align-items:stretch}
 	form.cart .quantity{display:flex!important;align-items:center;border:1.5px solid #CFE0E3;border-radius:999px;overflow:hidden;background:#fff;margin:0!important}
 	form.cart .quantity .qty{width:44px!important;border:0!important;text-align:center;font-weight:600;background:transparent;-moz-appearance:textfield;padding:0!important;height:48px}
 	form.cart .quantity .qty::-webkit-inner-spin-button,form.cart .quantity .qty::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
