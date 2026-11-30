@@ -1,0 +1,170 @@
+/* Shoneh – product page extras: Buy Now, savings, offers, delivery, qty stepper, sticky bar, FAQ + reviews shortcodes */
+
+add_action('woocommerce_after_add_to_cart_button', function () {
+	if (!is_product()) return;
+	echo '<button type="submit" name="shoneh_buy_now" value="1" class="sh-buy-now button">Buy Now</button>';
+});
+
+add_filter('woocommerce_add_to_cart_redirect', function ($url) {
+	if (!empty($_REQUEST['shoneh_buy_now'])) return wc_get_checkout_url();
+	return $url;
+}, 99);
+
+add_action('woocommerce_before_add_to_cart_form', function () {
+	if (!is_product()) return;
+	global $product;
+	if (!$product) return;
+	$html = '<div class="sh-pdp-meta">';
+	$reg = (float) $product->get_regular_price();
+	$sale = (float) $product->get_sale_price();
+	if ($product->is_on_sale() && $reg > 0 && $sale > 0) {
+		$pct = round(($reg - $sale) / $reg * 100);
+		$html .= '<span class="sh-save">You save ' . wc_price($reg - $sale) . ' (' . $pct . '% off)</span>';
+	}
+	$html .= '<span class="sh-tax">Inclusive of all taxes</span>';
+	if ($product->get_review_count() > 0) {
+		$html .= '<a class="sh-rate" href="#sh-reviews">★ ' . number_format((float) $product->get_average_rating(), 1) . ' · ' . $product->get_review_count() . ' reviews</a>';
+	}
+	echo $html . '</div>';
+});
+
+add_action('woocommerce_after_add_to_cart_form', function () {
+	if (!is_product()) return;
+	?>
+	<div class="sh-pdp-box">
+		<div class="sh-offers">
+			<p class="sh-box-t">Offers for you</p>
+			<div class="sh-offer"><span>🎁</span><div><strong>Any 3 body care for ₹999</strong><small>Mix any scrubs, serums or soaps.</small></div></div>
+			<div class="sh-offer"><span>🚚</span><div><strong>Free shipping above ₹799</strong><small>Across India.</small></div></div>
+			<div class="sh-offer"><span>💵</span><div><strong>Cash on Delivery available</strong><small>Or pay online with UPI, cards &amp; netbanking (PayU).</small></div></div>
+		</div>
+		<div class="sh-deliv">
+			<p class="sh-box-t">Check delivery</p>
+			<div class="sh-pin"><input type="text" inputmode="numeric" maxlength="6" placeholder="Enter PIN code" aria-label="PIN code"><button type="button">Check</button></div>
+			<p class="sh-pin-msg">Usually delivered in 3–6 days.</p>
+		</div>
+		<div class="sh-trust">
+			<span>🇹🇭 Made in Thailand</span><span>🔒 Secure checkout</span><span>↩️ Easy returns</span>
+		</div>
+	</div>
+	<?php
+});
+
+add_action('wp_head', function () {
+	if (!function_exists('is_product') || !is_product()) return;
+	?>
+	<style>
+	.sh-pdp-meta{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:-4px 0 16px;font-size:14px}
+	.sh-pdp-meta .sh-save{background:#E3F3EC;color:#1E7A55;font-weight:600;padding:4px 10px;border-radius:999px}
+	.sh-pdp-meta .sh-tax{color:#6B7F85}
+	.sh-pdp-meta .sh-rate{color:#0B3442;font-weight:600;text-decoration:none}
+	form.cart{display:flex!important;flex-wrap:wrap;gap:10px;align-items:stretch}
+	form.cart .quantity{display:flex!important;align-items:center;border:1.5px solid #CFE0E3;border-radius:999px;overflow:hidden;background:#fff;margin:0!important}
+	form.cart .quantity .qty{width:44px!important;border:0!important;text-align:center;font-weight:600;background:transparent;-moz-appearance:textfield;padding:0!important;height:48px}
+	form.cart .quantity .qty::-webkit-inner-spin-button,form.cart .quantity .qty::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+	.sh-qb{width:38px;height:48px;border:0;background:transparent;font-size:20px;color:#0B3442;cursor:pointer;padding:0}
+	form.cart .single_add_to_cart_button,form.cart .sh-buy-now{flex:1 1 150px;height:50px;border-radius:999px!important;font-weight:700!important;font-size:15px!important;letter-spacing:.02em;margin:0!important;padding:0 18px!important}
+	form.cart .single_add_to_cart_button{background:#fff!important;color:#0B3442!important;border:1.5px solid #0B3442!important}
+	form.cart .single_add_to_cart_button:hover{background:#EAF5F7!important}
+	form.cart .sh-buy-now{background:#0B3442!important;color:#fff!important;border:1.5px solid #0B3442!important}
+	form.cart .sh-buy-now:hover{background:#2E8C9E!important;border-color:#2E8C9E!important}
+	.sh-pdp-box{margin:18px 0 8px;display:grid;gap:12px}
+	.sh-pdp-box>div{background:#fff;border:1px solid #DCEBEE;border-radius:16px;padding:14px 16px}
+	.sh-box-t{margin:0 0 10px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:#2E8C9E}
+	.sh-offer{display:flex;gap:12px;align-items:flex-start;padding:8px 0;border-top:1px dashed #E1ECEE}
+	.sh-offer:first-of-type{border-top:0;padding-top:0}
+	.sh-offer span{font-size:18px;line-height:1.2}
+	.sh-offer strong{display:block;color:#0B3442;font-size:14px}
+	.sh-offer small{color:#6B7F85;font-size:13px}
+	.sh-pin{display:flex;border:1.5px solid #CFE0E3;border-radius:999px;overflow:hidden}
+	.sh-pin input{flex:1;border:0!important;padding:10px 16px!important;font-size:14px;background:transparent;min-width:0;box-shadow:none!important}
+	.sh-pin button{border:0;background:#0B3442;color:#fff;font-weight:600;padding:0 20px;cursor:pointer;border-radius:0}
+	.sh-pin-msg{margin:8px 0 0;font-size:13px;color:#4A5F66}
+	.sh-pin-msg.ok{color:#1E7A55}.sh-pin-msg.err{color:#B3412F}
+	.sh-pdp-box .sh-trust{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;font-size:13px;color:#2E5560;background:#F3F9FA!important}
+	.sh-sticky{position:fixed;left:0;right:0;bottom:0;z-index:9990;background:#fff;box-shadow:0 -6px 24px rgba(11,52,66,.12);padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:none;gap:10px;align-items:center;transform:translateY(110%);transition:transform .3s ease}
+	.sh-sticky.on{transform:none}
+	.sh-sticky img{width:44px;height:44px;object-fit:contain;border-radius:10px;background:#F3F9FA}
+	.sh-sticky .sh-st-p{flex:1;min-width:0;font-size:13px;line-height:1.25;color:#0B3442}
+	.sh-sticky .sh-st-p b{display:block;font-size:15px}
+	.sh-sticky .sh-st-p del{color:#8A9A9F;font-size:12px}
+	.sh-sticky button{height:44px;border-radius:999px;font-weight:700;font-size:14px;padding:0 16px;cursor:pointer;white-space:nowrap}
+	.sh-sticky .a{background:#fff;color:#0B3442;border:1.5px solid #0B3442}
+	.sh-sticky .b{background:#0B3442;color:#fff;border:1.5px solid #0B3442}
+	@media(max-width:767px){.sh-sticky{display:flex}body.single-product{padding-bottom:72px}#ast-scroll-top,.sh-totop,.elementor-location-footer~.sh-backtop{bottom:84px!important}}
+	.sh-faq{max-width:900px}
+	.sh-faq details{border-bottom:1px solid #DCEBEE;padding:4px 0}
+	.sh-faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:16px;padding:16px 0;font-weight:600;color:#0B3442;font-size:16px}
+	.sh-faq summary::-webkit-details-marker{display:none}
+	.sh-faq summary:after{content:"+";font-size:22px;line-height:1;color:#2E8C9E;transition:transform .2s}
+	.sh-faq details[open] summary:after{transform:rotate(45deg)}
+	.sh-faq details p{margin:0 0 16px;color:#4A5F66;line-height:1.65}
+	#sh-reviews .woocommerce-Reviews-title,#sh-reviews #reply-title{font-size:20px;color:#0B3442}
+	#sh-reviews .commentlist{padding:0;list-style:none}
+	#sh-reviews .commentlist li{background:#fff;border:1px solid #DCEBEE;border-radius:16px;padding:16px;margin:0 0 12px}
+	#sh-reviews .comment-form textarea,#sh-reviews .comment-form input[type=text],#sh-reviews .comment-form input[type=email]{border:1.5px solid #CFE0E3;border-radius:12px}
+	#sh-reviews .form-submit .submit{background:#0B3442;color:#fff;border-radius:999px;padding:12px 26px;border:0}
+	#sh-reviews .stars a{color:#E7A33E}
+	</style>
+	<?php
+});
+
+add_action('wp_footer', function () {
+	if (!function_exists('is_product') || !is_product()) return;
+	global $product;
+	if (!$product || !$product->is_purchasable() || !$product->is_in_stock()) return;
+	$img = wp_get_attachment_image_url($product->get_image_id(), 'thumbnail');
+	?>
+	<div class="sh-sticky" aria-hidden="true">
+		<?php if ($img) echo '<img src="' . esc_url($img) . '" alt="">'; ?>
+		<div class="sh-st-p"><?php echo esc_html(wp_trim_words($product->get_name(), 4, '…')); ?><b><?php echo $product->get_price_html(); ?></b></div>
+		<button type="button" class="a">Add</button><button type="button" class="b">Buy Now</button>
+	</div>
+	<script>
+	(function(){
+		var form=document.querySelector('.elementor-widget-woocommerce-product-add-to-cart form.cart')||document.querySelector('form.cart');
+		if(!form)return;
+		var q=form.querySelector('.quantity');
+		if(q&&!q.querySelector('.sh-qb')){var inp=q.querySelector('.qty');var m=document.createElement('button');m.type='button';m.className='sh-qb';m.textContent='−';m.setAttribute('aria-label','Decrease quantity');var p=m.cloneNode();p.textContent='+';p.setAttribute('aria-label','Increase quantity');q.insertBefore(m,inp);q.appendChild(p);
+			m.onclick=function(){var v=parseInt(inp.value||1);if(v>1){inp.value=v-1;inp.dispatchEvent(new Event('change',{bubbles:true}))}};
+			p.onclick=function(){var v=parseInt(inp.value||1),mx=parseInt(inp.max||0);if(!mx||v<mx){inp.value=v+1;inp.dispatchEvent(new Event('change',{bubbles:true}))}};}
+		function buyNow(e){if(e)e.preventDefault();var atc=form.querySelector('[name="add-to-cart"]');var h=function(n,v){var i=form.querySelector('input[type=hidden][name="'+n+'"]');if(!i){i=document.createElement('input');i.type='hidden';i.name=n;form.appendChild(i)}i.value=v};
+			if(atc&&atc.tagName==='BUTTON')h('add-to-cart',atc.value);h('shoneh_buy_now','1');
+			if(form.reportValidity&&!form.reportValidity())return;HTMLFormElement.prototype.submit.call(form);}
+		var bn=form.querySelector('.sh-buy-now');if(bn)bn.addEventListener('click',buyNow,true);
+		var st=document.querySelector('.sh-sticky');
+		if(st){st.querySelector('.a').onclick=function(){var b=form.querySelector('.single_add_to_cart_button');b&&b.click()};st.querySelector('.b').onclick=buyNow;
+			var io=new IntersectionObserver(function(es){es.forEach(function(en){st.classList.toggle('on',!en.isIntersecting&&en.boundingClientRect.top<0)})});io.observe(form);}
+		var pin=document.querySelector('.sh-pin');
+		if(pin){var pi=pin.querySelector('input'),msg=document.querySelector('.sh-pin-msg');pi.addEventListener('input',function(){pi.value=pi.value.replace(/\D/g,'')});
+			pin.querySelector('button').onclick=function(){var v=pi.value;if(!/^[1-9]\d{5}$/.test(v)){msg.className='sh-pin-msg err';msg.textContent='Please enter a valid 6-digit PIN code.';return}
+				var d=function(n){var x=new Date();x.setDate(x.getDate()+n);return x.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'})};
+				msg.className='sh-pin-msg ok';msg.textContent='✓ Delivers to '+v+' by '+d(3)+' – '+d(6)+'. Cash on Delivery available.';};}
+	})();
+	</script>
+	<?php
+});
+
+add_shortcode('shoneh_faq', function () {
+	$faqs = array(
+		array('Is Shoneh skincare genuine and made in Thailand?', 'Yes. Every Shoneh product is formulated and made in Thailand with Thai botanicals, and imported directly for our customers in India.'),
+		array('Is it suitable for my skin type?', 'Our formulas are gentle and pH-balanced, made for all skin types including sensitive skin. If you have a known allergy, check the ingredient list and do a patch test on your inner arm 24 hours before first use.'),
+		array('How long does delivery take?', 'Orders are usually delivered in 3–6 working days across India. You will get tracking details by SMS/email once your order ships.'),
+		array('Do you offer Cash on Delivery?', 'Yes, COD is available across India. You can also pay online with UPI, debit/credit cards, net banking or wallets through PayU.'),
+		array('What is your return policy?', 'Unopened products can be returned within 7 days of delivery. If your order arrives damaged, message us on WhatsApp with a photo within 48 hours and we will replace it.'),
+		array('Need help choosing a routine?', 'Tap "Find My Routine" on our homepage, answer 5 quick questions, and our skincare expert will suggest products for you on WhatsApp (+91 98125 18280).'),
+	);
+	$o = '<div class="sh-faq">';
+	foreach ($faqs as $i => $f) $o .= '<details' . ($i === 0 ? ' open' : '') . '><summary>' . esc_html($f[0]) . '</summary><p>' . esc_html($f[1]) . '</p></details>';
+	$schema = array('@context' => 'https://schema.org', '@type' => 'FAQPage', 'mainEntity' => array_map(function ($f) { return array('@type' => 'Question', 'name' => $f[0], 'acceptedAnswer' => array('@type' => 'Answer', 'text' => $f[1])); }, $faqs));
+	return $o . '</div><script type="application/ld+json">' . wp_json_encode($schema) . '</script>';
+});
+
+add_shortcode('shoneh_reviews', function () {
+	if (!is_product()) return '';
+	ob_start();
+	echo '<div id="sh-reviews" class="woocommerce">';
+	comments_template();
+	echo '</div>';
+	return ob_get_clean();
+});
