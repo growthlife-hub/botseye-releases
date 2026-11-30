@@ -70,6 +70,11 @@ add_action('wp_head', function () {
 	form.cart .single_add_to_cart_button:hover{background:#EAF5F7!important}
 	form.cart .sh-buy-now{background:#0B3442!important;color:#fff!important;border:1.5px solid #0B3442!important}
 	form.cart .sh-buy-now:hover{background:#2E8C9E!important;border-color:#2E8C9E!important}
+	form.cart .single_add_to_cart_button,form.cart .sh-buy-now{white-space:nowrap}
+	@media(max-width:767px){form.cart .single_add_to_cart_button{flex:1 1 0!important;min-width:0}form.cart .sh-buy-now{flex:1 1 100%!important}}
+	@media(min-width:1025px){.elementor-widget-woocommerce-product-images{position:sticky;top:110px;align-self:flex-start}}
+	#sh-reviews .woocommerce-noreviews{background:#F3F9FA;border:1px dashed #CFE0E3;border-radius:16px;padding:22px;color:#0B3442;font-weight:600;margin:0 0 10px}
+	#sh-reviews .woocommerce-verification-required{color:#6B7F85;font-size:14px}
 	.sh-pdp-box{margin:18px 0 8px;display:grid;gap:12px}
 	.sh-pdp-box>div{background:#fff;border:1px solid #DCEBEE;border-radius:16px;padding:14px 16px}
 	.sh-box-t{margin:0 0 10px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:#2E8C9E}
@@ -87,7 +92,9 @@ add_action('wp_head', function () {
 	.sh-sticky{position:fixed;left:0;right:0;bottom:0;z-index:9990;background:#fff;box-shadow:0 -6px 24px rgba(11,52,66,.12);padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:none;gap:10px;align-items:center;transform:translateY(110%);transition:transform .3s ease}
 	.sh-sticky.on{transform:none}
 	.sh-sticky img{width:44px;height:44px;object-fit:contain;border-radius:10px;background:#F3F9FA}
-	.sh-sticky .sh-st-p{flex:1;min-width:0;font-size:13px;line-height:1.25;color:#0B3442}
+	.sh-sticky .sh-st-p{flex:1;min-width:0;font-size:12px;line-height:1.25;color:#4A5F66;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+	.sh-sticky .sh-st-p b{color:#0B3442;white-space:nowrap}
+	.sh-sticky .sh-st-p b del{display:none}
 	.sh-sticky .sh-st-p b{display:block;font-size:15px}
 	.sh-sticky .sh-st-p del{color:#8A9A9F;font-size:12px}
 	.sh-sticky button{height:44px;border-radius:999px;font-weight:700;font-size:14px;padding:0 16px;cursor:pointer;white-space:nowrap}
@@ -119,7 +126,7 @@ add_action('wp_footer', function () {
 	?>
 	<div class="sh-sticky" aria-hidden="true">
 		<?php if ($img) echo '<img src="' . esc_url($img) . '" alt="">'; ?>
-		<div class="sh-st-p"><?php echo esc_html(wp_trim_words($product->get_name(), 4, '…')); ?><b><?php echo $product->get_price_html(); ?></b></div>
+		<div class="sh-st-p"><?php echo esc_html($product->get_name()); ?><b><?php echo $product->get_price_html(); ?></b></div>
 		<button type="button" class="a">Add</button><button type="button" class="b">Buy Now</button>
 	</div>
 	<script>
