@@ -62,7 +62,9 @@ add_action('wp_head', function () {
 	form.cart .quantity{display:flex!important;align-items:center;border:1.5px solid #CFE0E3;border-radius:999px;overflow:hidden;background:#fff;margin:0!important}
 	form.cart .quantity .qty{width:44px!important;border:0!important;text-align:center;font-weight:600;background:transparent;-moz-appearance:textfield;padding:0!important;height:48px}
 	form.cart .quantity .qty::-webkit-inner-spin-button,form.cart .quantity .qty::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
-	.sh-qb{width:38px;height:48px;border:0;background:transparent;font-size:20px;color:#0B3442;cursor:pointer;padding:0}
+	form.cart .quantity .sh-qb{width:40px!important;min-width:0!important;height:48px!important;border:0!important;background:transparent!important;box-shadow:none!important;font-size:20px!important;line-height:1!important;color:#0B3442!important;cursor:pointer;padding:0!important;margin:0!important;border-radius:0!important}
+	form.cart .quantity .sh-qb:hover{background:#EAF5F7!important}
+	form.cart .quantity{flex:0 0 auto}
 	form.cart .single_add_to_cart_button,form.cart .sh-buy-now{flex:1 1 150px;height:50px;border-radius:999px!important;font-weight:700!important;font-size:15px!important;letter-spacing:.02em;margin:0!important;padding:0 18px!important}
 	form.cart .single_add_to_cart_button{background:#fff!important;color:#0B3442!important;border:1.5px solid #0B3442!important}
 	form.cart .single_add_to_cart_button:hover{background:#EAF5F7!important}
